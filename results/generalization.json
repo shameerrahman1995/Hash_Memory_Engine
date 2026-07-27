@@ -1,0 +1,184 @@
+{
+  "backend": "sentence-transformers",
+  "binary_bits": 256,
+  "first_stage_candidates": 100,
+  "rerank": "int8",
+  "environment": {
+    "cpu_model": "Apple M1 Pro",
+    "cpu_cores": 8,
+    "total_ram_bytes": 17179869184,
+    "os": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "blake3": "1.0.9",
+    "zstandard": "0.25.0",
+    "engine": {
+      "embedder": "sentence-transformers",
+      "embedding_dim": 384,
+      "binary_bits": 256,
+      "chunk_size": 120,
+      "top_k": 5
+    }
+  },
+  "datasets": [
+    {
+      "dataset": "scifact",
+      "num_docs": 5183,
+      "num_chunks": 12084,
+      "num_queries": 300,
+      "ingest_seconds": 219.07503533300002,
+      "baseline": {
+        "metrics": {
+          "Recall@1": 0.48816666666666664,
+          "Recall@5": 0.7483888888888889,
+          "Recall@10": 0.811,
+          "P@1": 0.5133333333333333,
+          "MRR": 0.6176001678795539,
+          "NDCG@10": 0.6555292278717909
+        },
+        "total_bytes": 30569088,
+        "text_bytes": 7268201,
+        "index_bytes": 18561024,
+        "metadata_bytes": 4739863
+      },
+      "hme_int8": {
+        "metrics": {
+          "Recall@1": 0.48816666666666664,
+          "Recall@5": 0.7345,
+          "Recall@10": 0.7826666666666667,
+          "P@1": 0.5133333333333333,
+          "MRR": 0.6110192286768319,
+          "NDCG@10": 0.6451563062316776
+        },
+        "total_bytes": 14555006,
+        "text_bytes": 4739863,
+        "binary_bytes": 386688,
+        "int8_bytes": 4688592,
+        "metadata_bytes": 4739863
+      },
+      "recall10_retention": 0.9650637073571723,
+      "pass": true,
+      "storage_reduction": 0.5238652196624249
+    },
+    {
+      "dataset": "nfcorpus",
+      "num_docs": 3633,
+      "num_chunks": 9046,
+      "num_queries": 323,
+      "ingest_seconds": 231.02457533400002,
+      "baseline": {
+        "metrics": {
+          "Recall@1": 0.04566049925770559,
+          "Recall@5": 0.11981670892448613,
+          "Recall@10": 0.15455609510054308,
+          "P@1": 0.4241486068111455,
+          "MRR": 0.5196725918551491,
+          "NDCG@10": 0.31528420655801553
+        },
+        "total_bytes": 22896258,
+        "text_bytes": 5446688,
+        "index_bytes": 13894656,
+        "metadata_bytes": 3554914
+      },
+      "hme_int8": {
+        "metrics": {
+          "Recall@1": 0.04462850751363954,
+          "Recall@5": 0.10760371072721066,
+          "Recall@10": 0.13985709833510077,
+          "P@1": 0.42105263157894735,
+          "MRR": 0.5085458580340859,
+          "NDCG@10": 0.3013854913751067
+        },
+        "total_bytes": 10909148,
+        "text_bytes": 3554914,
+        "binary_bytes": 289472,
+        "int8_bytes": 3509848,
+        "metadata_bytes": 3554914
+      },
+      "recall10_retention": 0.9048953924730034,
+      "pass": true,
+      "storage_reduction": 0.5235401348115487
+    },
+    {
+      "dataset": "arguana",
+      "num_docs": 8674,
+      "num_chunks": 16555,
+      "num_queries": 1406,
+      "ingest_seconds": 229.33805087500002,
+      "baseline": {
+        "metrics": {
+          "Recall@1": 0.0007112375533428165,
+          "Recall@5": 0.5327169274537695,
+          "Recall@10": 0.7041251778093883,
+          "P@1": 0.0007112375533428165,
+          "MRR": 0.2397700706519602,
+          "NDCG@10": 0.3449379033934748
+        },
+        "total_bytes": 40114581,
+        "text_bytes": 8789519,
+        "index_bytes": 25428480,
+        "metadata_bytes": 5896582
+      },
+      "hme_int8": {
+        "metrics": {
+          "Recall@1": 0.0007112375533428165,
+          "Recall@5": 0.531294452347084,
+          "Recall@10": 0.6984352773826458,
+          "P@1": 0.0007112375533428165,
+          "MRR": 0.2375915214192482,
+          "NDCG@10": 0.3429413572785146
+        },
+        "total_bytes": 18746264,
+        "text_bytes": 5896582,
+        "binary_bytes": 529760,
+        "int8_bytes": 6423340,
+        "metadata_bytes": 5896582
+      },
+      "recall10_retention": 0.9919191919191919,
+      "pass": true,
+      "storage_reduction": 0.5326820439680026
+    },
+    {
+      "dataset": "quora",
+      "num_docs": 40941,
+      "num_chunks": 40937,
+      "num_queries": 800,
+      "ingest_seconds": 768.355161875,
+      "baseline": {
+        "metrics": {
+          "Recall@1": 0.6799334045472992,
+          "Recall@5": 0.9260787751567618,
+          "Recall@10": 0.9692008373989203,
+          "P@1": 0.915,
+          "MRR": 0.9492690997503641,
+          "NDCG@10": 0.947634389278102
+        },
+        "total_bytes": 67706219,
+        "text_bytes": 2462092,
+        "index_bytes": 62879232,
+        "metadata_bytes": 2364895
+      },
+      "hme_int8": {
+        "metrics": {
+          "Recall@1": 0.6799334045472992,
+          "Recall@5": 0.926221319016411,
+          "Recall@10": 0.9688883373989202,
+          "P@1": 0.915,
+          "MRR": 0.9492690997503641,
+          "NDCG@10": 0.9475525943675933
+        },
+        "total_bytes": 21923330,
+        "text_bytes": 2364895,
+        "binary_bytes": 1309984,
+        "int8_bytes": 15883556,
+        "metadata_bytes": 2364895
+      },
+      "recall10_retention": 0.9996775694077621,
+      "pass": true,
+      "storage_reduction": 0.6761991686465316
+    }
+  ],
+  "overall_pass": true,
+  "num_pass": 4,
+  "num_datasets": 4
+}

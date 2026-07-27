@@ -1,0 +1,4 @@
+{"_id":"doc-1","title":"Password reset","text":"Password resets require email verification. The verification link expires after 30 minutes."}
+{"_id":"doc-2","title":"Refunds","text":"Approved refunds are returned within seven working days."}
+{"_id":"doc-3","title":"Python installation","text":"Install Python 3.12 from the official Python website."}
+{"_id":"doc-4","title":"Duplicate password reset","text":"Password resets require email verification. The verification link expires after 30 minutes."}

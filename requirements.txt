@@ -1,0 +1,10 @@
+# Core runtime dependencies (fully offline-capable).
+numpy>=1.21
+blake3>=0.3
+zstandard>=0.18
+
+# Optional — install for higher-quality embeddings / faster indexes / hosted LLMs:
+#   pip install sentence-transformers   # real semantic encoder (Modes A/B/C quality)
+#   pip install faiss-cpu               # optional ANN backend for the float index
+#   pip install openai                  # OpenAI-compatible LLM adapter
+#   pip install pytest                  # test suite
