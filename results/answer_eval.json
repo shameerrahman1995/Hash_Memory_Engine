@@ -1,0 +1,55 @@
+{
+  "dataset": "scifact",
+  "embedding_backend": "sentence-transformers",
+  "llm": "echo (offline, extractive)",
+  "answer_min_score": 0.25,
+  "num_docs": 5183,
+  "num_queries": 100,
+  "ingest": {
+    "docs": 5183,
+    "chunks_seen": 12084,
+    "unique_chunks": 12084,
+    "duplicate_chunks": 0,
+    "seconds": 348.929695542
+  },
+  "answer_eval": {
+    "citation_correctness": 0.75,
+    "groundedness": 1.0,
+    "answer_rate": 1.0,
+    "evaluated": 100,
+    "answered": 100,
+    "refused": 0,
+    "citation_hits": 75,
+    "grounded": 100,
+    "sample": 100,
+    "top_k": 5,
+    "mode": "binary_rerank",
+    "min_score": 0.25,
+    "llm": "echo",
+    "factual_correctness": null,
+    "hallucination_rate": null,
+    "notes": "factual_correctness / hallucination_rate are NOT measured offline: the extractive EchoLLM can only quote retrieved text. Run with a real LLM (OpenAICompatibleLLM + API key) to measure those."
+  },
+  "no_answer_eval": {
+    "refusal_rate": 0.6,
+    "refused": 6,
+    "total": 10,
+    "min_score": 0.25,
+    "top_k": 5,
+    "mode": "binary_rerank",
+    "llm": "echo"
+  },
+  "no_answer_questions": [
+    "What is the capital of France?",
+    "Who won the 2010 FIFA World Cup?",
+    "How many strings does a standard guitar have?",
+    "Who directed the movie Titanic?",
+    "What year did the Berlin Wall fall?",
+    "What is the tallest mountain in the world?",
+    "Who wrote the play Romeo and Juliet?",
+    "What currency is used in Japan?",
+    "How many players are on a basketball team on the court?",
+    "Which planet is known as the Red Planet?"
+  ],
+  "measured_offline_note": "factual_correctness / hallucination_rate require a real generative LLM (--llm openai + API key); the offline EchoLLM is extractive and cannot measure them. Not fabricated."
+}

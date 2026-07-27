@@ -1,0 +1,58 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# Packaging / build artefacts
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+
+# --- Testing / coverage ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# --- Hash Memory Engine stores ---
+# Persisted engine stores (SQLite metadata + numpy index files).
+hme_store/
+hme_store*/
+*.sqlite
+*.sqlite-journal
+*.npz
+
+# --- Downloaded BEIR datasets (users re-download via scripts/download_datasets.py) ---
+# Keep only the tiny bundled sample; ignore the large downloaded corpora.
+datasets/*
+!datasets/tiny/
+!datasets/tiny/**
+
+# HEIC screenshots accidentally dropped in the tree
+*.heic
+
+# --- Scratch / tmp artefacts ---
+/tmp/
+tmp/
+*.tmp
+*.log
+
+# --- Editors / OS ---
+.idea/
+.vscode/
+.DS_Store

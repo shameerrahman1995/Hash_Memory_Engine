@@ -1,0 +1,248 @@
+{
+  "dataset": "tiny",
+  "report": {
+    "environment": {
+      "cpu_model": "Apple M1 Pro",
+      "cpu_cores": 8,
+      "total_ram_bytes": 17179869184,
+      "os": "macOS-26.5.2-arm64-arm-64bit",
+      "python": "3.9.6",
+      "numpy": "2.0.2",
+      "blake3": "1.0.9",
+      "zstandard": "0.25.0",
+      "engine": {
+        "embedder": "hashing",
+        "embedding_dim": 384,
+        "binary_bits": 256,
+        "chunk_size": 120,
+        "top_k": 5
+      }
+    },
+    "dataset_stats": {
+      "num_docs": 4,
+      "num_queries": 3,
+      "num_qrels": 3
+    },
+    "ingest": {
+      "docs": 4,
+      "chunks_seen": 4,
+      "unique_chunks": 3,
+      "duplicate_chunks": 1,
+      "cross_doc_collisions": 1,
+      "raw_text_bytes": 200,
+      "compressed_text_bytes": 192,
+      "original_text_bytes": 291,
+      "seconds": 0.031041834000000018
+    },
+    "systems": {
+      "A_float32": {
+        "label": "Float32 baseline",
+        "mode": "float",
+        "metrics": {
+          "Recall@1": 0.6666666666666666,
+          "Recall@5": 1.0,
+          "Recall@10": 1.0,
+          "P@1": 0.6666666666666666,
+          "MRR": 0.8333333333333334,
+          "NDCG@10": 0.8769765845238192
+        },
+        "latency": {
+          "count": 3,
+          "p50": 0.00011612499999996695,
+          "p95": 0.0008856619000000176,
+          "p99": 0.0009540651800000222,
+          "mean": 0.000399235999999988,
+          "qps": 2504.784137703088
+        },
+        "storage": {
+          "text_bytes": 267,
+          "index_bytes": 6144,
+          "metadata_bytes": 192,
+          "total_bytes": 6603,
+          "n_unique_chunks": 3,
+          "chunks_seen": 4,
+          "emulated": true,
+          "notes": "baseline emulates a standard RAG: no dedup and no compression. text = raw stored bytes * (chunks_seen/unique); index = chunks_seen * dim * 4 (float32, duplicates counted)."
+        },
+        "storage_reduction_vs_A": 0.0,
+        "quality_vs_A": 1.0
+      },
+      "B_int8": {
+        "label": "Int8 quantised",
+        "mode": "float",
+        "metrics": {
+          "Recall@1": 0.6666666666666666,
+          "Recall@5": 1.0,
+          "Recall@10": 1.0,
+          "P@1": 0.6666666666666666,
+          "MRR": 0.8333333333333334,
+          "NDCG@10": 0.8769765845238192
+        },
+        "latency": {
+          "count": 3,
+          "p50": 0.00010370900000000738,
+          "p95": 0.00011882089999997181,
+          "p99": 0.00012016417999996865,
+          "mean": 0.00010709766666664826,
+          "qps": 9337.271586995408
+        },
+        "storage": {
+          "text_bytes": 192,
+          "index_bytes": 1152,
+          "metadata_bytes": 192,
+          "total_bytes": 1536,
+          "n_unique_chunks": 3,
+          "chunks_seen": 4,
+          "emulated": true,
+          "notes": "index_bytes EMULATED: int8 sizing (n*dim*1); the engine does not actually int8-quantise vectors. text_bytes are the real deduped zstd-compressed sizes."
+        },
+        "storage_reduction_vs_A": 0.7673784643343935,
+        "quality_vs_A": 1.0
+      },
+      "C_binary": {
+        "label": "Binary only",
+        "mode": "binary",
+        "metrics": {
+          "Recall@1": 0.6666666666666666,
+          "Recall@5": 1.0,
+          "Recall@10": 1.0,
+          "P@1": 0.6666666666666666,
+          "MRR": 0.7777777777777778,
+          "NDCG@10": 0.8333333333333334
+        },
+        "latency": {
+          "count": 3,
+          "p50": 0.0008568749999999792,
+          "p95": 0.0011491877999999956,
+          "p99": 0.001175171159999997,
+          "mean": 0.0009531389999999917,
+          "qps": 1049.1649171841764
+        },
+        "storage": {
+          "text_bytes": 192,
+          "index_bytes": 96,
+          "metadata_bytes": 192,
+          "total_bytes": 480,
+          "n_unique_chunks": 3,
+          "chunks_seen": 4,
+          "emulated": false,
+          "notes": "text_bytes real (deduped, zstd). index_bytes real: n*(bits/8) packed binary codes."
+        },
+        "storage_reduction_vs_A": 0.927305770104498,
+        "quality_vs_A": 1.0
+      },
+      "D_full": {
+        "label": "Full HME",
+        "mode": "binary_rerank",
+        "metrics": {
+          "Recall@1": 0.6666666666666666,
+          "Recall@5": 1.0,
+          "Recall@10": 1.0,
+          "P@1": 0.6666666666666666,
+          "MRR": 0.8333333333333334,
+          "NDCG@10": 0.8769765845238192
+        },
+        "latency": {
+          "count": 3,
+          "p50": 0.0008183749999999823,
+          "p95": 0.000846875299999994,
+          "p99": 0.000849408659999995,
+          "mean": 0.0008289169999999846,
+          "qps": 1206.393402475783
+        },
+        "storage": {
+          "text_bytes": 192,
+          "index_bytes": 4704,
+          "metadata_bytes": 192,
+          "total_bytes": 5088,
+          "n_unique_chunks": 3,
+          "chunks_seen": 4,
+          "emulated": false,
+          "notes": "honest full-engine footprint: deduped zstd text + binary codes n*(bits/8) + float32 vectors n*dim*4 kept for reranking."
+        },
+        "storage_reduction_vs_A": 0.22944116310767837,
+        "quality_vs_A": 1.0
+      }
+    },
+    "targets_check": {
+      "storage_reduction_vs_A": 0.22944116310767837,
+      "storage_reduction_target": 0.4,
+      "storage_pass": false,
+      "quality_recall10_ratio_vs_A": 1.0,
+      "quality_target": 0.9,
+      "quality_pass": true,
+      "D_mean_latency_s": 0.0008289169999999846,
+      "A_mean_latency_s": 0.000399235999999988,
+      "D_faster_than_A": false,
+      "overall_pass": false
+    }
+  },
+  "duplicate_sweep": [
+    {
+      "fraction": 0.0,
+      "docs": 4,
+      "chunks_seen": 4,
+      "unique_chunks": 3,
+      "duplicate_chunks": 1,
+      "cross_doc_collisions": 1,
+      "dedup_ratio": 0.25,
+      "stored_total_bytes": 5088,
+      "no_dedup_modelled_bytes": 6411,
+      "storage_reduction": 0.20636406176883482
+    },
+    {
+      "fraction": 0.1,
+      "docs": 4,
+      "chunks_seen": 4,
+      "unique_chunks": 3,
+      "duplicate_chunks": 1,
+      "cross_doc_collisions": 1,
+      "dedup_ratio": 0.25,
+      "stored_total_bytes": 5088,
+      "no_dedup_modelled_bytes": 6411,
+      "storage_reduction": 0.20636406176883482
+    },
+    {
+      "fraction": 0.3,
+      "docs": 5,
+      "chunks_seen": 5,
+      "unique_chunks": 3,
+      "duplicate_chunks": 2,
+      "cross_doc_collisions": 2,
+      "dedup_ratio": 0.4,
+      "stored_total_bytes": 5088,
+      "no_dedup_modelled_bytes": 8013,
+      "storage_reduction": 0.36503182328715833
+    },
+    {
+      "fraction": 0.5,
+      "docs": 8,
+      "chunks_seen": 8,
+      "unique_chunks": 3,
+      "duplicate_chunks": 5,
+      "cross_doc_collisions": 5,
+      "dedup_ratio": 0.625,
+      "stored_total_bytes": 5088,
+      "no_dedup_modelled_bytes": 12821,
+      "storage_reduction": 0.6031510802589501
+    },
+    {
+      "fraction": 0.8,
+      "docs": 20,
+      "chunks_seen": 20,
+      "unique_chunks": 3,
+      "duplicate_chunks": 17,
+      "cross_doc_collisions": 17,
+      "dedup_ratio": 0.85,
+      "stored_total_bytes": 5088,
+      "no_dedup_modelled_bytes": 32053,
+      "storage_reduction": 0.8412629083081147
+    }
+  ],
+  "reliability": {
+    "restart_equivalent": true,
+    "integrity_ok": true,
+    "checked": 3,
+    "queries_checked": 3
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "deliverable": "B \u2014 concurrency / throughput",
+  "config": {
+    "n": 50000,
+    "total": 2000,
+    "workers_sweep": [
+      1,
+      4,
+      8,
+      16
+    ],
+    "users_sweep": [
+      1,
+      10,
+      50,
+      100
+    ],
+    "pool": 500,
+    "backend": "hashing",
+    "rerank_backend": "int8",
+    "binary_bits": 256,
+    "mode": "binary_rerank",
+    "top_k": 10,
+    "candidates": 100,
+    "seed": 0
+  },
+  "corpus_source": "scripts.scale_test.make_corpus",
+  "embedder_note": "FAST deterministic hashing embedder; scale measures system throughput/latency/RAM, not semantic quality.",
+  "build": {
+    "chunks_seen": 50000,
+    "unique_chunks": 50000,
+    "ingest_s": 9.036784584,
+    "finalize_s": 0.1138432500000004,
+    "rss_before_build_mb": 30.609375,
+    "rss_after_build_mb": 395.765625,
+    "stats": {
+      "raw_text_bytes": 14579018,
+      "compressed_text_bytes": 6619850,
+      "metadata_bytes": 6619850,
+      "chunk_count": 50000,
+      "float_index_bytes": 76800000,
+      "binary_index_bytes": 1600000,
+      "rerank_backend": "int8",
+      "rerank_store_bytes": 19400000,
+      "semantic_index_bytes": 21000000,
+      "embedding_dim": 384,
+      "binary_bits": 256,
+      "embedder": "hashing",
+      "total_system_bytes": 34239700
+    }
+  },
+  "cpu_utilisation_method": "os.getloadavg (1m load avg)",
+  "gil_note": "GIL / threading honesty: Python has a Global Interpreter Lock. numpy's BLAS (and faiss, when used) RELEASE the GIL during the heavy search math, so threaded queries get SOME real parallelism. But the pure-Python glue in the query path (dedup maps, candidate/result building, SQLite text fetch) is SERIALISED by the GIL. On top of that, the engine's single sqlite3 connection is not concurrency-safe, so this harness wraps its read methods in a lock \u2014 the SQLite text-fetch is therefore an EXPLICITLY serialised section. Expect measured QPS to rise with a few workers and then PLATEAU \u2014 not linear scaling. The curve below is the REAL measured throughput.",
+  "scaling_finding": "Scaling: 1 worker -> 324 QPS; best 706 QPS at 4 workers (2.18x). QPS DOES rise materially with more workers \u2014 the GIL is released enough during numpy search math to give real parallelism, though it is sub-linear.",
+  "worker_sweep": [
+    {
+      "workers": 1,
+      "total": 2000,
+      "walltime_s": 6.174188292,
+      "measured_qps": 323.92922039508153,
+      "p50_ms": 2.604333499999889,
+      "p95_ms": 4.987903849999498,
+      "p99_ms": 7.721286910000983,
+      "mean_ms": 3.0489003519999978,
+      "errors": 0,
+      "error_rate": 0.0,
+      "peak_rss_mb": 402.71875,
+      "cpu": {
+        "method": "os.getloadavg",
+        "loadavg_1m": 18.49365234375
+      }
+    },
+    {
+      "workers": 4,
+      "total": 2000,
+      "walltime_s": 2.833625917000001,
+      "measured_qps": 705.8094676510539,
+      "p50_ms": 4.4740204999982325,
+      "p95_ms": 12.141578849998954,
+      "p99_ms": 22.64823407999972,
+      "mean_ms": 5.62492724349999,
+      "errors": 0,
+      "error_rate": 0.0,
+      "peak_rss_mb": 402.71875,
+      "cpu": {
+        "method": "os.getloadavg",
+        "loadavg_1m": 18.49365234375
+      }
+    },
+    {
+      "workers": 8,
+      "total": 2000,
+      "walltime_s": 2.997971917000001,
+      "measured_qps": 667.1176566594901,
+      "p50_ms": 8.609853999999473,
+      "p95_ms": 31.978970500001573,
+      "p99_ms": 61.425680590000326,
+      "mean_ms": 11.931991479500041,
+      "errors": 0,
+      "error_rate": 0.0,
+      "peak_rss_mb": 402.71875,
+      "cpu": {
+        "method": "os.getloadavg",
+        "loadavg_1m": 19.9755859375
+      }
+    },
+    {
+      "workers": 16,
+      "total": 2000,
+      "walltime_s": 4.709202167000001,
+      "measured_qps": 424.70039065536673,
+      "p50_ms": 22.058708500001245,
+      "p95_ms": 105.42314819999916,
+      "p99_ms": 307.23171809000263,
+      "mean_ms": 37.563853581499956,
+      "errors": 0,
+      "error_rate": 0.0,
+      "peak_rss_mb": 402.71875,
+      "cpu": {
+        "method": "os.getloadavg",
+        "loadavg_1m": 21.1787109375
+      }
+    }
+  ],
+  "user_sweep": [
+    {
+      "workers": 1,
+      "total": 2000,
+      "walltime_s": 5.374395209000003,
+      "measured_qps": 372.13489559732875,
+      "p50_ms": 2.4650620000006285,
+      "p95_ms": 3.746172600000541,
+      "p99_ms": 6.272246749997307,
+      "mean_ms": 2.6593217645000387,
+      "errors": 0,
+      "error_rate": 0.0,
+      "peak_rss_mb": 402.71875,
+      "cpu": {
+        "method": "os.getloadavg",
+        "loadavg_1m": 20.84375
+      }
+    },
+    {
+      "workers": 10,
+      "total": 2000,
+      "walltime_s": 3.4555667920000026,
+      "measured_qps": 578.7762530390697,
+      "p50_ms": 12.292353999999506,
+      "p95_ms": 43.521696149996814,
+      "p99_ms": 88.2547584200057,
+      "mean_ms": 17.19391493650008,
+      "errors": 0,
+      "error_rate": 0.0,
+      "peak_rss_mb": 402.71875,
+      "cpu": {
+        "method": "os.getloadavg",
+        "loadavg_1m": 19.81494140625
+      }
+    },
+    {
+      "workers": 50,
+      "total": 2000,
+      "walltime_s": 2.234079667000003,
+      "measured_qps": 895.2232230311047,
+      "p50_ms": 44.207749999998214,
+      "p95_ms": 142.69515385000489,
+      "p99_ms": 201.67420941000228,
+      "mean_ms": 55.258930266499995,
+      "errors": 0,
+      "error_rate": 0.0,
+      "peak_rss_mb": 402.71875,
+      "cpu": {
+        "method": "os.getloadavg",
+        "loadavg_1m": 19.81494140625
+      }
+    },
+    {
+      "workers": 100,
+      "total": 2000,
+      "walltime_s": 3.2984442909999956,
+      "measured_qps": 606.3464541320649,
+      "p50_ms": 117.80056250000115,
+      "p95_ms": 433.99920449999524,
+      "p99_ms": 679.2061907499995,
+      "mean_ms": 161.0661912329999,
+      "errors": 0,
+      "error_rate": 0.0,
+      "peak_rss_mb": 402.71875,
+      "cpu": {
+        "method": "os.getloadavg",
+        "loadavg_1m": 18.94873046875
+      }
+    }
+  ],
+  "environment": {
+    "cpu_model": "Apple M1 Pro",
+    "cpu_cores": 8,
+    "total_ram_bytes": 17179869184,
+    "os": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "blake3": "1.0.9",
+    "zstandard": "0.25.0",
+    "engine": {
+      "embedder": "hashing",
+      "embedding_dim": 384,
+      "binary_bits": 256,
+      "chunk_size": 120,
+      "top_k": 5
+    }
+  }
+}

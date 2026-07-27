@@ -1,0 +1,311 @@
+{
+  "note": "Scale benchmark using the FAST deterministic hashing embedder. Measures SYSTEM behaviour (storage/RAM/latency/throughput/stability), NOT semantic quality. A unique needle token per document keeps Recall@10 measurable as N grows (a no-quality-collapse probe).",
+  "environment": {
+    "cpu_model": "Apple M1 Pro",
+    "cpu_cores": 8,
+    "total_ram_bytes": 17179869184,
+    "os": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "blake3": "1.0.9",
+    "zstandard": "0.25.0"
+  },
+  "config": {
+    "sizes_requested": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "sizes_completed": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "backend": "hashing",
+    "queries": 300,
+    "warmup": 5,
+    "runs": 10,
+    "candidates": 100,
+    "rerank_backend": "int8",
+    "mode": "binary_rerank"
+  },
+  "sweep": [
+    {
+      "n": 1000,
+      "documents": 1000,
+      "chunks_seen": 1000,
+      "unique_chunks": 1000,
+      "duplicate_chunks": 0,
+      "chunk_count": 1000,
+      "ingest_seconds": 0.13777370799999997,
+      "ingest_docs_per_s": 7258.278916322701,
+      "ingest_chunks_per_s": 7258.278916322701,
+      "index_build_seconds": 0.00198783300000005,
+      "storage": {
+        "compressed_text_bytes": 129390,
+        "metadata_bytes": 129390,
+        "float_index_bytes": 1536000,
+        "binary_index_bytes": 32000,
+        "rerank_store_bytes": 388000,
+        "semantic_index_bytes": 420000,
+        "total_system_bytes": 678780
+      },
+      "total_mb": 0.6473350524902344,
+      "mb_per_1k_chunks": 0.6473350524902344,
+      "rss_before_mb": 29.8125,
+      "rss_after_mb": 42.53125,
+      "peak_rss_mb": 42.53125,
+      "rss_delta_mb": 12.71875,
+      "latency_ms": {
+        "count": 3000,
+        "mean": 0.9367051673333299,
+        "median": 0.8515004999999354,
+        "std": 0.3403117656743982,
+        "p50": 0.8515004999999354,
+        "p95": 1.278899999999993,
+        "p99": 2.416866669999924,
+        "ci95_low": 0.9245272671979036,
+        "ci95_high": 0.9488830674687562,
+        "qps": 1067.5717769838527
+      },
+      "recall@10": 1.0,
+      "metrics": {
+        "Recall@1": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0,
+        "P@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@10": 1.0
+      },
+      "num_queries": 300,
+      "candidates": 100
+    },
+    {
+      "n": 10000,
+      "documents": 10000,
+      "chunks_seen": 10000,
+      "unique_chunks": 10000,
+      "duplicate_chunks": 0,
+      "chunk_count": 10000,
+      "ingest_seconds": 1.2043020000000002,
+      "ingest_docs_per_s": 8303.56505261969,
+      "ingest_chunks_per_s": 8303.56505261969,
+      "index_build_seconds": 0.010843540999999846,
+      "storage": {
+        "compressed_text_bytes": 1310251,
+        "metadata_bytes": 1310251,
+        "float_index_bytes": 15360000,
+        "binary_index_bytes": 320000,
+        "rerank_store_bytes": 3880000,
+        "semantic_index_bytes": 4200000,
+        "total_system_bytes": 6820502
+      },
+      "total_mb": 6.504537582397461,
+      "mb_per_1k_chunks": 0.6504537582397462,
+      "rss_before_mb": 43.765625,
+      "rss_after_mb": 101.71875,
+      "peak_rss_mb": 101.71875,
+      "rss_delta_mb": 57.953125,
+      "latency_ms": {
+        "count": 3000,
+        "mean": 1.3507417350000102,
+        "median": 1.2257084999998114,
+        "std": 0.5815443077699887,
+        "p50": 1.2257084999998114,
+        "p95": 1.9394142500004363,
+        "p99": 3.608129920000379,
+        "ci95_low": 1.3299314392104593,
+        "ci95_high": 1.371552030789561,
+        "qps": 740.333976576205
+      },
+      "recall@10": 1.0,
+      "metrics": {
+        "Recall@1": 0.9866666666666667,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0,
+        "P@1": 0.9866666666666667,
+        "MRR": 0.9933333333333333,
+        "NDCG@10": 0.9950790633809526
+      },
+      "num_queries": 300,
+      "candidates": 100
+    },
+    {
+      "n": 100000,
+      "documents": 100000,
+      "chunks_seen": 100000,
+      "unique_chunks": 100000,
+      "duplicate_chunks": 0,
+      "chunk_count": 100000,
+      "ingest_seconds": 11.949410209000002,
+      "ingest_docs_per_s": 8368.613868882203,
+      "ingest_chunks_per_s": 8368.613868882203,
+      "index_build_seconds": 0.17277870799999917,
+      "storage": {
+        "compressed_text_bytes": 13256982,
+        "metadata_bytes": 13256982,
+        "float_index_bytes": 153600000,
+        "binary_index_bytes": 3200000,
+        "rerank_store_bytes": 38800000,
+        "semantic_index_bytes": 42000000,
+        "total_system_bytes": 68513964
+      },
+      "total_mb": 65.34000778198242,
+      "mb_per_1k_chunks": 0.6534000778198242,
+      "rss_before_mb": 101.984375,
+      "rss_after_mb": 743.40625,
+      "peak_rss_mb": 743.40625,
+      "rss_delta_mb": 641.421875,
+      "latency_ms": {
+        "count": 3000,
+        "mean": 5.555731805666665,
+        "median": 4.249666999999846,
+        "std": 4.683209553108875,
+        "p50": 4.249666999999846,
+        "p95": 11.512095499997164,
+        "p99": 23.126230999999375,
+        "ci95_low": 5.388145304100918,
+        "ci95_high": 5.723318307232411,
+        "qps": 179.99428967756015
+      },
+      "recall@10": 1.0,
+      "metrics": {
+        "Recall@1": 0.9,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0,
+        "P@1": 0.9,
+        "MRR": 0.9488888888888888,
+        "NDCG@10": 0.962220110333336
+      },
+      "num_queries": 300,
+      "candidates": 100
+    },
+    {
+      "n": 1000000,
+      "documents": 1000000,
+      "chunks_seen": 1000000,
+      "unique_chunks": 1000000,
+      "duplicate_chunks": 0,
+      "chunk_count": 1000000,
+      "ingest_seconds": 181.132885,
+      "ingest_docs_per_s": 5520.808659344216,
+      "ingest_chunks_per_s": 5520.808659344216,
+      "index_build_seconds": 13.995113042000014,
+      "storage": {
+        "compressed_text_bytes": 134082649,
+        "metadata_bytes": 134082649,
+        "float_index_bytes": 1536000000,
+        "binary_index_bytes": 32000000,
+        "rerank_store_bytes": 388000000,
+        "semantic_index_bytes": 420000000,
+        "total_system_bytes": 688165298
+      },
+      "total_mb": 656.2855701446533,
+      "mb_per_1k_chunks": 0.6562855701446533,
+      "rss_before_mb": 761.546875,
+      "rss_after_mb": 1885.328125,
+      "peak_rss_mb": 1885.328125,
+      "rss_delta_mb": 1123.78125,
+      "latency_ms": {
+        "count": 3000,
+        "mean": 48.888247059666504,
+        "median": 36.66029099997559,
+        "std": 40.161651234667595,
+        "p50": 36.66029099997559,
+        "p95": 107.4700146000167,
+        "p99": 237.32091509003334,
+        "ci95_low": 47.451080827578174,
+        "ci95_high": 50.325413291754835,
+        "qps": 20.454813991991426
+      },
+      "recall@10": 1.0,
+      "metrics": {
+        "Recall@1": 0.4666666666666667,
+        "Recall@5": 0.96,
+        "Recall@10": 1.0,
+        "P@1": 0.4666666666666667,
+        "MRR": 0.6560132275132275,
+        "NDCG@10": 0.7410356905586363
+      },
+      "num_queries": 300,
+      "candidates": 100
+    }
+  ],
+  "faiss": [
+    {
+      "backend": "faiss.IndexFlatIP (float exact)",
+      "n": 100000,
+      "build_s": 0.21761550000002217,
+      "p50_ms": 3.9475625000022774,
+      "p95_ms": 10.512273250017762,
+      "recall@10_vs_exact": 1.0,
+      "skipped": false
+    },
+    {
+      "backend": "faiss.IndexHNSWFlat(32) (float approx)",
+      "n": 100000,
+      "build_s": 4.466100709000045,
+      "p50_ms": 0.1249164999990171,
+      "p95_ms": 0.23181814999020392,
+      "recall@10_vs_exact": 0.6266666666666667,
+      "skipped": false
+    },
+    {
+      "backend": "faiss.IndexBinaryFlat (binary exact)",
+      "n": 100000,
+      "build_s": 0.02735770900000034,
+      "p50_ms": 0.42891649999887704,
+      "p95_ms": 2.071208000023717,
+      "recall@10_vs_exact": null,
+      "skipped": false
+    },
+    {
+      "backend": "engine numpy brute-force (float exact)",
+      "n": 100000,
+      "build_s": 0.0,
+      "p50_ms": 5.138708000032466,
+      "p95_ms": 10.395614250006702,
+      "recall@10_vs_exact": 1.0,
+      "skipped": false
+    },
+    {
+      "backend": "faiss.IndexFlatIP (float exact)",
+      "n": 1000000,
+      "build_s": 3.9214157909999585,
+      "p50_ms": 57.58560449999095,
+      "p95_ms": 1280.1610580500044,
+      "recall@10_vs_exact": 1.0,
+      "skipped": false
+    },
+    {
+      "backend": "faiss.IndexHNSWFlat(32) (float approx)",
+      "n": 1000000,
+      "build_s": 515.041356,
+      "p50_ms": 2.1527090000290627,
+      "p95_ms": 8.735847900010185,
+      "recall@10_vs_exact": 0.6976666666666667,
+      "skipped": true
+    },
+    {
+      "backend": "faiss.IndexBinaryFlat (binary exact)",
+      "n": 1000000,
+      "build_s": 0.2280145839999932,
+      "p50_ms": 2.747187500006021,
+      "p95_ms": 4.903272600046194,
+      "recall@10_vs_exact": null,
+      "skipped": false
+    },
+    {
+      "backend": "engine numpy brute-force (float exact)",
+      "n": 1000000,
+      "build_s": 0.0,
+      "p50_ms": 54.45254199997862,
+      "p95_ms": 133.65468954993395,
+      "recall@10_vs_exact": 1.0,
+      "skipped": false
+    }
+  ],
+  "faiss_note": null
+}
