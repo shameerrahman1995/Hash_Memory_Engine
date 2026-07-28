@@ -190,11 +190,61 @@ def chart_storage_breakdown():
     plt.close(fig)
 
 
+def chart_multiagent():
+    """Multi-agent shared memory: storage + cross-agent recall + redundancy sweep."""
+    if not os.path.exists(os.path.join(_RESULTS, "multiagent.json")):
+        return
+    m = _load("multiagent.json")
+    d = m["designs"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+
+    # Panel 1: storage (bars) with cross-agent recall annotated.
+    labels = ["Naive\n(no sharing)", "Shared vector DB\n(float32)", "HME\n(dedup+int8)"]
+    store = [d["naive"]["storage_bytes"] / 1e6,
+             d["shared_vector_float32"]["storage_bytes"] / 1e6,
+             d["hme"]["storage_bytes"] / 1e6]
+    recall = [d["naive"]["cross_agent_recall"],
+              d["shared_vector_float32"]["cross_agent_recall"],
+              d["hme"]["cross_agent_recall"]]
+    cols = [MUTED, BLUE, GREEN]
+    bars = ax1.bar(labels, store, color=cols, width=0.6)
+    for b, r, s in zip(bars, recall, store):
+        ax1.annotate(f"{s:.1f} MB", (b.get_x() + b.get_width() / 2, s),
+                     textcoords="offset points", xytext=(0, 4), ha="center",
+                     fontweight="bold")
+        ax1.annotate(f"cross-agent\nrecall {r:.2f}",
+                     (b.get_x() + b.get_width() / 2, s / 2),
+                     ha="center", color="white", fontsize=9, fontweight="bold")
+    _style(ax1)
+    ax1.set_ylabel("Shared-memory storage (MB)")
+    ax1.set_title("Same agent workload: storage vs communication quality")
+
+    # Panel 2: storage reduction vs agent redundancy.
+    sweep = m["redundancy_sweep"]
+    xs = [r["redundancy"] * 100 for r in sweep]
+    ys = [r["reduction"] * 100 for r in sweep]
+    ax2.plot(xs, ys, "-o", color=GREEN, zorder=3)
+    for x, y in zip(xs, ys):
+        ax2.annotate(f"{y:.0f}%", (x, y), textcoords="offset points",
+                     xytext=(0, 7), ha="center", fontsize=9, fontweight="bold")
+    _style(ax2)
+    ax2.set_xlabel("Agent output redundancy (%)")
+    ax2.set_ylabel("HME storage reduction vs shared vector DB (%)")
+    ax2.set_ylim(50, 100)
+    ax2.set_title("More agent overlap → bigger memory savings")
+    fig.suptitle("Multi-agent communication through a shared memory",
+                 fontsize=14, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(os.path.join(_ASSETS, "multiagent.png"), bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     chart_quantization_tradeoff()
     chart_generalization()
     chart_scale()
     chart_storage_breakdown()
+    chart_multiagent()
     print("Wrote charts to", _ASSETS)
     for f in sorted(os.listdir(_ASSETS)):
         print("  -", f)

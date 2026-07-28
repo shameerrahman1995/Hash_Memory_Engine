@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -87,6 +88,11 @@ class HashMemoryEngine:
         self.float_index = FloatIndex(self.dim)
         self.binary_index = BinaryIndex(self.nbytes)
         self.rerank_store = None   # built by finalize() for quantised backends
+        # Serialises writers: the in-memory numpy indexes and the row counter are
+        # not safe under concurrent mutation, so all ingest/finalize/compact write
+        # paths take this lock.  Reads stay concurrent (guarded separately in the
+        # metadata store + per-thread zstd contexts).
+        self._write_lock = threading.RLock()
 
         self.retriever = Retriever(
             self.config, self.metadata, self.embedder,
@@ -183,7 +189,12 @@ class HashMemoryEngine:
                      document_id: Optional[str] = None) -> IngestStats:
         # Enforce the per-document size ceiling BEFORE any chunking / embedding.
         self._check_document_chars(text)
+        # Serialise writers so concurrent ingest cannot corrupt the numpy indexes.
+        with self._write_lock:
+            return self._ingest_text_locked(text, source, title, document_id)
 
+    def _ingest_text_locked(self, text: str, source: str, title: str,
+                            document_id: Optional[str] = None) -> IngestStats:
         stats = IngestStats(documents=1)
 
         document_id = document_id or hash_content(source, self.config.hash_algorithm)[:16]
@@ -293,6 +304,10 @@ class HashMemoryEngine:
         refs_buf = []         # (document_id, chunk_id) for every occurrence
 
         def flush():
+            with self._write_lock:
+                _flush_locked()
+
+        def _flush_locked():
             if refs_buf:
                 self.metadata.add_refs_bulk(refs_buf)
                 refs_buf.clear()
@@ -366,6 +381,10 @@ class HashMemoryEngine:
         into the retriever, so the two-stage ``binary_rerank`` path keeps its
         quality benefit without the engine carrying full float32 vectors.
         """
+        with self._write_lock:
+            return self._finalize_locked()
+
+    def _finalize_locked(self) -> None:
         backend = getattr(self.config, "rerank_backend", "float")
         if backend == "float" or self.float_index.size == 0:
             return None
@@ -460,8 +479,9 @@ class HashMemoryEngine:
         the *last* referencing document is deleted (development plan Phase-9
         deletion semantics).  Returns a small report.
         """
-        orphans = self.metadata.delete_document(document_id)
-        freed_rows = self.metadata.delete_chunks(orphans) if orphans else []
+        with self._write_lock:
+            orphans = self.metadata.delete_document(document_id)
+            freed_rows = self.metadata.delete_chunks(orphans) if orphans else []
         # The orphans' vectors remain in the numpy indexes until compact(); the
         # retriever already drops rows whose metadata is gone, so results stay
         # correct in the meantime.
@@ -476,6 +496,10 @@ class HashMemoryEngine:
 
         Retrieval is already correct without this (deleted rows are filtered),
         but compaction reclaims their vector/binary/rerank storage."""
+        with self._write_lock:
+            return self._compact_locked()
+
+    def _compact_locked(self) -> dict:
         surviving = {int(r.vector_row) for r in self.metadata.iter_chunks()}
         f_removed = self.float_index.keep(surviving)
         b_removed = self.binary_index.keep(surviving)

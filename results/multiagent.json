@@ -1,0 +1,82 @@
+{
+  "environment": {
+    "cpu_model": "Apple M1 Pro",
+    "cpu_cores": 8,
+    "total_ram_bytes": 17179869184,
+    "os": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "blake3": "1.0.9",
+    "zstandard": "0.25.0"
+  },
+  "workload": {
+    "agents": 16,
+    "total_writes": 20000,
+    "distinct_facts": 8099,
+    "redundancy": 0.6,
+    "unique_chunks": 8099,
+    "dedup_ratio": 0.59505,
+    "write_qps": 25466.611998339573
+  },
+  "designs": {
+    "naive": {
+      "storage_bytes": 32934416,
+      "cross_agent_recall": 0.12666666666666668
+    },
+    "shared_vector_float32": {
+      "storage_bytes": 32934416,
+      "cross_agent_recall": 0.85,
+      "read_latency_ms": {
+        "mean": 0.7130180499999998,
+        "p50": 0.5248545000000604,
+        "p95": 1.5336295000000446,
+        "p99": 2.6666719900001734
+      }
+    },
+    "hme": {
+      "storage_bytes": 4549398,
+      "cross_agent_recall": 0.8566666666666667,
+      "read_latency_ms": {
+        "mean": 1.8094194433333333,
+        "p50": 1.3855419999999619,
+        "p95": 4.444327400000081,
+        "p99": 6.7630038399999695
+      },
+      "storage_reduction_vs_shared": 0.8618649257360447,
+      "quality_retention": 1.007843137254902
+    }
+  },
+  "concurrency": {
+    "threads": 16,
+    "unique": 1,
+    "refs": 16,
+    "errors": 0,
+    "verify_ok": true
+  },
+  "redundancy_sweep": [
+    {
+      "redundancy": 0.0,
+      "total": 20000,
+      "unique": 20000,
+      "reduction": 0.6592918819341189
+    },
+    {
+      "redundancy": 0.3,
+      "total": 20000,
+      "unique": 14068,
+      "reduction": 0.7601667509446337
+    },
+    {
+      "redundancy": 0.6,
+      "total": 20000,
+      "unique": 8099,
+      "reduction": 0.8618649257360447
+    },
+    {
+      "redundancy": 0.9,
+      "total": 20000,
+      "unique": 2010,
+      "reduction": 0.9656673403487016
+    }
+  ]
+}

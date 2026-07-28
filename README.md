@@ -109,6 +109,22 @@ One fixed configuration, run across four BEIR datasets from different domains:
 
 Storage grows linearly (~0.65 MB per 1k chunks), retrieval quality stays flat, and the engine is stable at 1M chunks. For low-latency serving at that scale, an optional **faiss** ANN backend brings query latency from ~54 ms down to ~2 ms. See [`docs/scale.md`](docs/scale.md).
 
+### Multi-agent shared memory
+
+Used as the **shared memory for a multi-agent system** — where agents communicate by writing findings and retrieving each other's — HME matches a standard shared vector store's cross-agent recall while using a fraction of the memory, and makes concurrent identical writes idempotent (one physical copy, N references).
+
+<div align="center">
+<img src="docs/assets/multiagent.png" alt="Multi-agent benchmark: naive per-agent memory gives 0.13 cross-agent recall; a shared float32 vector DB gives 0.85 at 32.9 MB; HME gives 0.86 at 4.5 MB; storage savings grow from 66% to 97% as agent overlap rises." width="90%">
+</div>
+
+| Shared-memory design | Storage | Cross-agent recall@10 |
+|----------------------|:-------:|:---------------------:|
+| Naive (agents can't see each other) | 32.9 MB | 0.13 |
+| Shared vector DB (float32 — the usual approach) | 32.9 MB | 0.85 |
+| **Hash Memory Engine** | **4.5 MB** | **0.86** |
+
+Same communication quality as a vector-DB memory, **~86% less storage** — and the win grows with agent redundancy (66% → 97%). Full method and honest caveats: [`docs/multi-agent.md`](docs/multi-agent.md).
+
 ---
 
 ## Install
@@ -195,6 +211,7 @@ FAISS/vector DBs index float vectors; they don't deduplicate content, compress t
 | [results.md](docs/results.md) | Full measured results (quantisation, generalisation) |
 | [scale.md](docs/scale.md) | Scale sweep to 1M, faiss comparison, concurrency |
 | [reliability.md](docs/reliability.md) | Deletion/GC, `hme verify`, crash-safety, security |
+| [multi-agent.md](docs/multi-agent.md) | Multi-agent shared-memory benchmark vs vector-DB memory |
 | [testing.md](docs/testing.md) | How to run the evaluation harness on BEIR datasets |
 | [roadmap.md](docs/roadmap.md) | Phase-by-phase status |
 

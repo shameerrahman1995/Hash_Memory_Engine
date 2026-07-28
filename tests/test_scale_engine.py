@@ -65,6 +65,39 @@ def test_free_float_after_quantize_reclaims_and_still_retrieves():
     assert _probe_hit_rate(freed, range(0, 600, 30)) >= 0.9
 
 
+def test_concurrent_writes_are_safe_and_idempotent():
+    # Many agents writing concurrently must not corrupt the indexes, and
+    # identical content written by all of them must dedup to one physical chunk
+    # with a reference per writer (multi-agent shared-memory scenario).
+    e = _engine(rerank_backend="int8")
+    same = "shared consensus fact: the meeting is at noon on tuesday"
+    errors = []
+
+    def agent_write(a):
+        try:
+            # each agent also writes a unique finding, plus the shared one
+            e.ingest_text(f"agent {a} unique finding number {a}", source=f"u{a}",
+                          document_id=f"u{a}")
+            e.ingest_text(same, source=f"agent{a}", document_id=f"agent{a}")
+        except Exception as exc:  # pragma: no cover
+            errors.append(repr(exc))
+
+    threads = [threading.Thread(target=agent_write, args=(a,)) for a in range(12)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    e.finalize()
+
+    from hme.hashing import chunk_id_for
+    from hme.normalise import normalise
+    cid = chunk_id_for(normalise(same))
+    assert errors == []
+    assert e.metadata.chunk_refcount(cid) == 12          # one ref per agent
+    assert e.stats()["chunk_count"] == 13                # 12 unique + 1 shared
+    assert e.verify()["ok"] is True                      # indexes stay consistent
+
+
 def test_concurrent_search_is_thread_safe():
     e = _engine(rerank_backend="int8")
     e.ingest_documents(_docs(2000), batch_size=500)
